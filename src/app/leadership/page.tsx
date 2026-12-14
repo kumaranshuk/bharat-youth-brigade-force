@@ -4,7 +4,10 @@ import { Section } from "@/components/ui/section";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Reveal } from "@/components/ui/reveal";
 import { FinalCTA } from "@/components/sections/final-cta";
-import { leadership } from "@/data/leadership";
+import { leadership as leadershipData } from "@/data/leadership";
+import { withLeaderImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Leadership",
@@ -13,7 +16,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/leadership" },
 };
 
-export default function LeadershipPage() {
+export default async function LeadershipPage() {
+  const leadership = await withLeaderImages(leadershipData);
   return (
     <>
       <PageHeader

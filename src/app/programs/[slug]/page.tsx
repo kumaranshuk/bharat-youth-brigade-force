@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { ProgramCard } from "@/components/cards/program-card";
 import { PageHeader } from "@/components/layout/page-header";
+import { withProgramImage, withProgramImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return programs.map((p) => ({ slug: p.slug }));
@@ -24,11 +27,14 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function ProgramDetailPage({ params }: { params: { slug: string } }) {
-  const program = getProgram(params.slug);
-  if (!program) notFound();
+export default async function ProgramDetailPage({ params }: { params: { slug: string } }) {
+  const base = getProgram(params.slug);
+  if (!base) notFound();
 
-  const related = programs.filter((p) => p.slug !== program.slug).slice(0, 3);
+  const program = (await withProgramImage(base))!;
+  const related = await withProgramImages(
+    programs.filter((p) => p.slug !== program.slug).slice(0, 3),
+  );
 
   return (
     <>

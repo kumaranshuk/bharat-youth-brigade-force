@@ -12,10 +12,18 @@ import { ProgramCard } from "@/components/cards/program-card";
 import { EventCard } from "@/components/cards/event-card";
 import { StoryCard } from "@/components/cards/story-card";
 import { ChapterCard } from "@/components/cards/chapter-card";
-import { programs } from "@/data/programs";
-import { events } from "@/data/events";
-import { stories } from "@/data/stories";
-import { chapters } from "@/data/chapters";
+import { programs as programsData } from "@/data/programs";
+import { events as eventsData } from "@/data/events";
+import { stories as storiesData } from "@/data/stories";
+import { chapters as chaptersData } from "@/data/chapters";
+import {
+  withProgramImages,
+  withEventImages,
+  withStoryImages,
+  withChapterImages,
+} from "@/lib/images";
+
+export const revalidate = 60;
 
 function SeeAll({ href, label }: { href: string; label: string }) {
   return (
@@ -29,7 +37,14 @@ function SeeAll({ href, label }: { href: string; label: string }) {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [programs, events, stories, chapters] = await Promise.all([
+    withProgramImages(programsData),
+    withEventImages(eventsData),
+    withStoryImages(storiesData),
+    withChapterImages(chaptersData),
+  ]);
+
   const upcoming = [...events]
     .filter((e) => new Date(e.date) >= new Date("2026-08-18"))
     .sort((a, b) => +new Date(a.date) - +new Date(b.date))

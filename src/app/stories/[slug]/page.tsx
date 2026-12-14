@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { StoryCard } from "@/components/cards/story-card";
 import { PageHeader } from "@/components/layout/page-header";
+import { withStoryImage, withStoryImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return stories.map((s) => ({ slug: s.slug }));
@@ -23,11 +26,14 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function StoryDetailPage({ params }: { params: { slug: string } }) {
-  const story = getStory(params.slug);
-  if (!story) notFound();
+export default async function StoryDetailPage({ params }: { params: { slug: string } }) {
+  const base = getStory(params.slug);
+  if (!base) notFound();
 
-  const more = stories.filter((s) => s.slug !== story.slug).slice(0, 4);
+  const story = (await withStoryImage(base))!;
+  const more = await withStoryImages(
+    stories.filter((s) => s.slug !== story.slug).slice(0, 4),
+  );
 
   return (
     <>

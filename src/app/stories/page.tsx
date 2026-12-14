@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { StoriesExplorer } from "@/components/explorers/stories-explorer";
-import { stories } from "@/data/stories";
+import { stories as storiesData } from "@/data/stories";
+import { withStoryImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Stories",
@@ -10,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/stories" },
 };
 
-export default function StoriesPage() {
+export default async function StoriesPage() {
+  const stories = await withStoryImages(storiesData);
   return (
     <>
       <PageHeader

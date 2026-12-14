@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { ProgramsExplorer } from "@/components/explorers/programs-explorer";
-import { programs } from "@/data/programs";
+import { programs as programsData } from "@/data/programs";
+import { withProgramImages } from "@/lib/images";
 
 export const metadata: Metadata = {
   title: "Programs",
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/programs" },
 };
 
-export default function ProgramsPage() {
+export const revalidate = 60;
+
+export default async function ProgramsPage() {
+  const programs = await withProgramImages(programsData);
   return (
     <>
       <PageHeader

@@ -8,6 +8,9 @@ import { ButtonLink } from "@/components/ui/button";
 import { EventCard } from "@/components/cards/event-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { formatDate } from "@/lib/utils";
+import { withEventImage, withEventImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return events.map((e) => ({ slug: e.slug }));
@@ -24,11 +27,14 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function EventDetailPage({ params }: { params: { slug: string } }) {
-  const event = getEvent(params.slug);
-  if (!event) notFound();
+export default async function EventDetailPage({ params }: { params: { slug: string } }) {
+  const base = getEvent(params.slug);
+  if (!base) notFound();
 
-  const related = events.filter((e) => e.slug !== event.slug).slice(0, 3);
+  const event = (await withEventImage(base))!;
+  const related = await withEventImages(
+    events.filter((e) => e.slug !== event.slug).slice(0, 3),
+  );
   const time = new Date(event.date).toLocaleTimeString("en-IN", {
     hour: "numeric",
     minute: "2-digit",

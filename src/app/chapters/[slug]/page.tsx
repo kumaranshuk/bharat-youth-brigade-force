@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { EventCard } from "@/components/cards/event-card";
 import { PageHeader } from "@/components/layout/page-header";
+import { withChapterImage, withEventImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return chapters.map((c) => ({ slug: c.slug }));
@@ -23,11 +26,14 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function ChapterDetailPage({ params }: { params: { slug: string } }) {
-  const chapter = getChapter(params.slug);
-  if (!chapter) notFound();
+export default async function ChapterDetailPage({ params }: { params: { slug: string } }) {
+  const base = getChapter(params.slug);
+  if (!base) notFound();
 
-  const localEvents = events.filter((e) => e.state === chapter.state).slice(0, 3);
+  const chapter = (await withChapterImage(base))!;
+  const localEvents = await withEventImages(
+    events.filter((e) => e.state === chapter.state).slice(0, 3),
+  );
 
   return (
     <>

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { ChapterFinder } from "@/components/explorers/chapter-finder";
 import { IndiaNetwork } from "@/components/visuals/india-network";
-import { chapters, chapterStates } from "@/data/chapters";
+import { chapters as chaptersData, chapterStates } from "@/data/chapters";
+import { withChapterImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Chapters",
@@ -11,7 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/chapters" },
 };
 
-export default function ChaptersPage() {
+export default async function ChaptersPage() {
+  const chapters = await withChapterImages(chaptersData);
   return (
     <>
       <PageHeader

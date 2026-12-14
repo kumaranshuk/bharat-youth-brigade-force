@@ -72,6 +72,27 @@ export const media = pgTable("media", {
     .default(sql`now()`),
 });
 
+// Editable photo overrides: maps a stable image "slot" to a replacement URL.
+// The site keeps its in-code images as defaults; a row here overrides one.
+export const imageOverrides = pgTable("image_overrides", {
+  slot: varchar("slot", { length: 120 }).primaryKey(),
+  url: text("url").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .default(sql`now()`),
+});
+
+// Editable text overrides: maps "type:slug:field" to a replacement value.
+// The site keeps its in-code copy as defaults; a row here overrides one field.
+export const contentOverrides = pgTable("content_overrides", {
+  key: varchar("key", { length: 200 }).primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .default(sql`now()`),
+});
+
 export type JoinRow = typeof joinSubmissions.$inferInsert;
 export type ContactRow = typeof contactSubmissions.$inferInsert;
 export type NewsletterRow = typeof newsletterSubscriptions.$inferInsert;
+export type ImageOverrideRow = typeof imageOverrides.$inferInsert;

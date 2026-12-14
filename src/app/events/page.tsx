@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { EventsExplorer } from "@/components/explorers/events-explorer";
-import { events, eventCategories } from "@/data/events";
+import { events as eventsData, eventCategories } from "@/data/events";
+import { withEventImages } from "@/lib/images";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Events",
@@ -10,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/events" },
 };
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const events = await withEventImages(eventsData);
   return (
     <>
       <PageHeader

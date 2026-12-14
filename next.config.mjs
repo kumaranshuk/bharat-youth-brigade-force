@@ -1,4 +1,8 @@
 /** @type {import('next').NextConfig} */
+
+// Optional extra image host (e.g. a custom R2/CDN domain), e.g. "cdn.byssorg.com"
+const extraHost = process.env.NEXT_PUBLIC_IMAGE_HOST;
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -9,6 +13,9 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Cloudflare R2 public buckets (pub-xxxx.r2.dev)
+      { protocol: "https", hostname: "**.r2.dev" },
+      ...(extraHost ? [{ protocol: "https", hostname: extraHost }] : []),
     ],
   },
   async headers() {
