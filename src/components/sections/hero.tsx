@@ -2,10 +2,21 @@ import { ArrowRight, Compass } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { IndiaNetwork } from "@/components/visuals/india-network";
 import { siteConfig } from "@/lib/site";
+import { getHeroBackground } from "@/lib/images";
 
-export function Hero() {
+export async function Hero() {
+  const bg = await getHeroBackground();
   return (
     <section className="relative overflow-hidden pt-28 sm:pt-32">
+      {/* Full-bleed background photo (e.g. Parliament). Editable in /admin/photos. */}
+      {bg ? (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={bg} alt="" className="h-full w-full object-cover opacity-[0.22]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/60 to-transparent" />
+        </div>
+      ) : null}
       <div className="pointer-events-none absolute inset-0 surface-grid opacity-[0.5]" />
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,26,0.15),transparent)]" />
 

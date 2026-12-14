@@ -12,15 +12,18 @@ import { ProgramCard } from "@/components/cards/program-card";
 import { EventCard } from "@/components/cards/event-card";
 import { StoryCard } from "@/components/cards/story-card";
 import { ChapterCard } from "@/components/cards/chapter-card";
+import { MemberCard } from "@/components/cards/member-card";
 import { programs as programsData } from "@/data/programs";
 import { events as eventsData } from "@/data/events";
 import { stories as storiesData } from "@/data/stories";
 import { chapters as chaptersData } from "@/data/chapters";
+import { team as teamData } from "@/data/team";
 import {
   withProgramImages,
   withEventImages,
   withStoryImages,
   withChapterImages,
+  withMemberImages,
 } from "@/lib/images";
 
 export const revalidate = 60;
@@ -38,11 +41,12 @@ function SeeAll({ href, label }: { href: string; label: string }) {
 }
 
 export default async function HomePage() {
-  const [programs, events, stories, chapters] = await Promise.all([
+  const [programs, events, stories, chapters, team] = await Promise.all([
     withProgramImages(programsData),
     withEventImages(eventsData),
     withStoryImages(storiesData),
     withChapterImages(chaptersData),
+    withMemberImages(teamData),
   ]);
 
   const upcoming = [...events]
@@ -94,6 +98,32 @@ export default async function HomePage() {
         />
         <div className="mt-10">
           <MissionPillars />
+        </div>
+      </Section>
+
+      {/* TEAM */}
+      <Section>
+        <div className="flex items-end justify-between gap-4">
+          <SectionHeading
+            label="Our team"
+            title="The people behind the movement"
+            description="National office bearers, state presidents and coordinators driving the movement across India."
+          />
+          <div className="hidden shrink-0 pb-2 sm:block">
+            <SeeAll href="/team" label="See all" />
+          </div>
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+          {team.slice(0, 8).map((m, i) => (
+            <Reveal key={m.slug} delay={(i % 4) * 70}>
+              <MemberCard member={m} />
+            </Reveal>
+          ))}
+        </div>
+        <div className="mt-8 sm:hidden">
+          <ButtonLink href="/team" variant="outline" className="w-full">
+            See the whole team
+          </ButtonLink>
         </div>
       </Section>
 

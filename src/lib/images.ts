@@ -4,6 +4,7 @@ import { getOverridesMap } from "@/lib/storage/overrides";
 import { getContent, applyContentTo } from "@/lib/content";
 import type { Program, OrgEvent, Chapter, Story } from "@/types";
 import type { Leader } from "@/data/leadership";
+import type { Member } from "@/data/team";
 
 // Per-request cached fetch of the image-override map (one query per render).
 export const getOverrides = cache(async () => {
@@ -21,7 +22,18 @@ export const slot = {
   chapter: (slug: string) => `chapter:${slug}`,
   story: (slug: string) => `story:${slug}`,
   leader: (i: number) => `leader:${i}`,
+  member: (slug: string) => `member:${slug}`,
+  heroBackground: () => "hero:background",
 };
+
+// Default hero background (replace via /admin/photos → Site → Hero background).
+export const HERO_BG_DEFAULT =
+  "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1920&q=70";
+
+export async function getHeroBackground(): Promise<string> {
+  const o = await getOverrides();
+  return o[slot.heroBackground()] || HERO_BG_DEFAULT;
+}
 
 function pick(map: Record<string, string>, key: string, fallback: string) {
   return map[key] || fallback;
@@ -86,6 +98,14 @@ export async function withLeaderImages(items: Leader[]): Promise<Leader[]> {
   });
 }
 
+export async function withMemberImages(items: Member[]): Promise<Member[]> {
+  const [o, c] = await Promise.all([getOverrides(), getContent()]);
+  return items.map((m) => {
+    const s = slot.member(m.slug);
+    return applyContentTo("member", { ...m, image: pick(o, s, m.image) }, s, c);
+  });
+}
+
 // Flat catalogue of every editable image slot, for the admin photo manager.
 export interface ImageSlot {
   key: string;
@@ -99,15 +119,18 @@ import { events } from "@/data/events";
 import { chapters } from "@/data/chapters";
 import { stories } from "@/data/stories";
 import { leadership } from "@/data/leadership";
+import { team } from "@/data/team";
 
 export function imageCatalogue(): ImageSlot[] {
   return [
+    { key: slot.heroBackground(), group: "Site", label: "Homepage hero background", defaultUrl: HERO_BG_DEFAULT },
     ...programs.map((p) => ({ key: slot.program(p.slug), group: "Programs", label: p.title, defaultUrl: p.image })),
     ...events.map((e) => ({ key: slot.event(e.slug), group: "Events", label: e.title, defaultUrl: e.image })),
     ...chapters.map((c) => ({ key: slot.chapter(c.slug), group: "Chapters", label: c.name, defaultUrl: c.image })),
     ...stories.map((s) => ({ key: slot.story(s.slug), group: "Stories", label: `${s.name} — ${s.role}`, defaultUrl: s.image })),
     ...leadership.map((l, i) => ({ key: slot.leader(i), group: "Leadership", label: `${l.name} (${l.role})`, defaultUrl: l.image })),
+    ...team.map((m) => ({ key: slot.member(m.slug), group: "Team", label: `${m.name} — ${m.designation}`, defaultUrl: m.image })),
   ];
 }
 
-export const imageGroups = ["Programs", "Events", "Chapters", "Stories", "Leadership"] as const;
+export const imageGroups = ["Site", "Programs", "Events", "Chapters", "Stories", "Leadership", "Team"] as const;

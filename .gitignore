@@ -31,3 +31,4 @@ yarn-error.log*
 _to_delete
 _snap
 *.tar.gz
+_apply*
