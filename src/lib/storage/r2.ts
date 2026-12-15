@@ -24,7 +24,14 @@ export function r2PublicUrl(key: string) {
   return `${base}/${key.replace(/^\//, "")}`;
 }
 
-/** Upload bytes to R2 and return the public URL. Throws if R2 isn't configured. */
+/**
+ * Upload bytes to R2 and return the public URL. Throws if R2 isn't configured.
+ *
+ * R2 rejects PUTs sent with chunked transfer-encoding ("411 MissingContentLength").
+ * aws4fetch's own fetch wrapper streams the body, which triggers that. So we instead
+ * PRESIGN the URL (signature in the query string) and send it with a plain fetch
+ * passing a fixed-length Uint8Array body — the runtime then sets Content-Length.
+ */
 export async function uploadToR2(
   key: string,
   body: ArrayBuffer | Uint8Array,
@@ -33,21 +40,34 @@ export async function uploadToR2(
   if (!isR2Configured()) {
     throw new Error("R2 is not configured.");
   }
+
+  const bytes = body instanceof Uint8Array ? body : new Uint8Array(body);
+
   const client = new AwsClient({
     accessKeyId: r2.accessKeyId!,
     secretAccessKey: r2.secretAccessKey!,
     region: "auto",
     service: "s3",
   });
-  const url = `${r2.endpoint!.replace(/\/$/, "")}/${r2.bucket}/${key.replace(/^\//, "")}`;
-  const res = await client.fetch(url, {
+
+  const objectUrl = `${r2.endpoint!.replace(/\/$/, "")}/${r2.bucket}/${key.replace(/^\//, "")}`;
+
+  // Presign the PUT (signQuery => signature travels in the query string, so the
+  // actual request carries no signed headers that must match).
+  const signed = await client.sign(objectUrl, {
     method: "PUT",
-    body: body as BodyInit,
+    aws: { signQuery: true },
+  });
+
+  const res = await fetch(signed.url, {
+    method: "PUT",
+    body: bytes as unknown as BodyInit,
     headers: {
       "Content-Type": contentType,
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Content-Length": String(bytes.byteLength),
     },
   });
+
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     throw new Error(`R2 upload failed (${res.status}): ${text.slice(0, 200)}`);
