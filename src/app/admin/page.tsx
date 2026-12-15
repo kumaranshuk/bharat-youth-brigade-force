@@ -104,6 +104,12 @@ export default async function AdminPage({
             <FileText className="h-4 w-4" /> Edit content
           </a>
           <a
+            href="/admin/team"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-saffron/50 hover:text-saffron"
+          >
+            <Users className="h-4 w-4" /> Manage team
+          </a>
+          <a
             href="/admin/photos"
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-saffron/50 hover:text-saffron"
           >

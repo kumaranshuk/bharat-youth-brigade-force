@@ -3,8 +3,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { MemberCard } from "@/components/cards/member-card";
 import { Reveal } from "@/components/ui/reveal";
 import { FinalCTA } from "@/components/sections/final-cta";
-import { team as teamData } from "@/data/team";
-import { withMemberImages } from "@/lib/images";
+import { getFullTeam } from "@/lib/team-roster";
 
 export const revalidate = 60;
 
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TeamPage() {
-  const team = await withMemberImages(teamData);
+  const team = await getFullTeam();
 
   return (
     <>

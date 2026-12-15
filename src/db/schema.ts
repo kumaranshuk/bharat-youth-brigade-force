@@ -92,6 +92,17 @@ export const contentOverrides = pgTable("content_overrides", {
     .default(sql`now()`),
 });
 
+// Team members added by an admin (on top of the built-in roster in code).
+export const teamMembers = pgTable("team_members", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  designation: varchar("designation", { length: 160 }).notNull(),
+  location: varchar("location", { length: 120 }),
+  imageUrl: text("image_url"),
+  sort: integer("sort").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`now()`),
+});
+
 export type JoinRow = typeof joinSubmissions.$inferInsert;
 export type ContactRow = typeof contactSubmissions.$inferInsert;
 export type NewsletterRow = typeof newsletterSubscriptions.$inferInsert;

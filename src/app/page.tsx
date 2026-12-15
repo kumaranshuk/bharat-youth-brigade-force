@@ -17,14 +17,13 @@ import { programs as programsData } from "@/data/programs";
 import { events as eventsData } from "@/data/events";
 import { stories as storiesData } from "@/data/stories";
 import { chapters as chaptersData } from "@/data/chapters";
-import { team as teamData } from "@/data/team";
 import {
   withProgramImages,
   withEventImages,
   withStoryImages,
   withChapterImages,
-  withMemberImages,
 } from "@/lib/images";
+import { getFullTeam } from "@/lib/team-roster";
 
 export const revalidate = 60;
 
@@ -46,7 +45,7 @@ export default async function HomePage() {
     withEventImages(eventsData),
     withStoryImages(storiesData),
     withChapterImages(chaptersData),
-    withMemberImages(teamData),
+    getFullTeam(),
   ]);
 
   const upcoming = [...events]
