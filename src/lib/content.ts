@@ -18,7 +18,7 @@ export interface FieldSpec {
   type: FieldType;
 }
 
-export type ContentType = "program" | "event" | "chapter" | "story" | "leader" | "member";
+export type ContentType = "program" | "event" | "chapter" | "story" | "leader" | "member" | "hero";
 
 export const contentFields: Record<ContentType, FieldSpec[]> = {
   program: [
@@ -69,7 +69,12 @@ export const contentFields: Record<ContentType, FieldSpec[]> = {
     { field: "designation", label: "Designation", type: "text" },
     { field: "location", label: "Location", type: "text" },
   ],
+  hero: [], // photo-only (homepage hero background)
 };
+
+// Default homepage hero background (mirrors HERO_BG_DEFAULT in lib/images.ts).
+export const HERO_BG_DEFAULT_URL =
+  "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1920&q=70";
 
 export function contentKey(slot: string, field: string) {
   return `${slot}:${field}`;
@@ -135,6 +140,7 @@ export interface ContentItemRef {
 }
 
 export const contentGroups: { type: ContentType; group: string }[] = [
+  { type: "hero", group: "Homepage" },
   { type: "program", group: "Programs" },
   { type: "event", group: "Events" },
   { type: "chapter", group: "Chapters" },
@@ -148,6 +154,14 @@ export function slotFor(type: ContentType, id: string) {
 
 export function contentCatalogue(): ContentItemRef[] {
   const out: ContentItemRef[] = [];
+  out.push({
+    type: "hero",
+    id: "background",
+    slot: "hero:background",
+    group: "Homepage",
+    label: "Hero background photo",
+    item: { image: HERO_BG_DEFAULT_URL },
+  });
   programs.forEach((p) =>
     out.push({ type: "program", id: p.slug, slot: slotFor("program", p.slug), group: "Programs", label: p.title, item: p }),
   );

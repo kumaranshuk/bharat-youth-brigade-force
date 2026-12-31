@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lock, LogOut, Download, Users, Mail, Inbox, ShieldAlert, Image as ImageIcon, FileText } from "lucide-react";
+import { Lock, LogOut, Download, Users, Mail, Inbox, ShieldAlert, Image as ImageIcon } from "lucide-react";
 import { isAdminAuthed, adminConfigured } from "@/lib/admin";
 import { submissionCounts } from "@/lib/storage/queries";
 import { adminLogin, adminLogout } from "./actions";
@@ -101,19 +101,13 @@ export default async function AdminPage({
             href="/admin/content"
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-saffron/50 hover:text-saffron"
           >
-            <FileText className="h-4 w-4" /> Edit content
+            <ImageIcon className="h-4 w-4" /> Content &amp; photos
           </a>
           <a
             href="/admin/team"
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-saffron/50 hover:text-saffron"
           >
             <Users className="h-4 w-4" /> Manage team
-          </a>
-          <a
-            href="/admin/photos"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-saffron/50 hover:text-saffron"
-          >
-            <ImageIcon className="h-4 w-4" /> Manage photos
           </a>
           <form action={adminLogout}>
             <Button type="submit" variant="outline" size="sm">

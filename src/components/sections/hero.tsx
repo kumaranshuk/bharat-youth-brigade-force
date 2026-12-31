@@ -12,9 +12,10 @@ export async function Hero() {
       {bg ? (
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={bg} alt="" className="h-full w-full object-cover opacity-[0.22]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/60 to-transparent" />
+          <img src={bg} alt="" className="h-full w-full object-cover opacity-[0.7]" />
+          {/* Keep the left headline readable, let the photo show through on the right, fade into the page at the bottom. */}
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-background/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
         </div>
       ) : null}
       <div className="pointer-events-none absolute inset-0 surface-grid opacity-[0.5]" />
