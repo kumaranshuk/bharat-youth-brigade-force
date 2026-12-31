@@ -119,7 +119,6 @@ import { events } from "@/data/events";
 import { chapters } from "@/data/chapters";
 import { stories } from "@/data/stories";
 import { leadership } from "@/data/leadership";
-import { team } from "@/data/team";
 
 export function imageCatalogue(): ImageSlot[] {
   return [
@@ -129,8 +128,8 @@ export function imageCatalogue(): ImageSlot[] {
     ...chapters.map((c) => ({ key: slot.chapter(c.slug), group: "Chapters", label: c.name, defaultUrl: c.image })),
     ...stories.map((s) => ({ key: slot.story(s.slug), group: "Stories", label: `${s.name} — ${s.role}`, defaultUrl: s.image })),
     ...leadership.map((l, i) => ({ key: slot.leader(i), group: "Leadership", label: `${l.name} (${l.role})`, defaultUrl: l.image })),
-    ...team.map((m) => ({ key: slot.member(m.slug), group: "Team", label: `${m.name} — ${m.designation}`, defaultUrl: m.image })),
+    // Team members are managed in their own section (/admin/team), not here.
   ];
 }
 
-export const imageGroups = ["Site", "Programs", "Events", "Chapters", "Stories", "Leadership", "Team"] as const;
+export const imageGroups = ["Site", "Programs", "Events", "Chapters", "Stories", "Leadership"] as const;

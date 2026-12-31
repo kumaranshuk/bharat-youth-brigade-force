@@ -124,7 +124,6 @@ import { events } from "@/data/events";
 import { chapters } from "@/data/chapters";
 import { stories } from "@/data/stories";
 import { leadership } from "@/data/leadership";
-import { team } from "@/data/team";
 
 export interface ContentItemRef {
   type: ContentType;
@@ -141,7 +140,6 @@ export const contentGroups: { type: ContentType; group: string }[] = [
   { type: "chapter", group: "Chapters" },
   { type: "story", group: "Stories" },
   { type: "leader", group: "Leadership" },
-  { type: "member", group: "Team" },
 ];
 
 export function slotFor(type: ContentType, id: string) {
@@ -165,9 +163,7 @@ export function contentCatalogue(): ContentItemRef[] {
   leadership.forEach((l, i) =>
     out.push({ type: "leader", id: String(i), slot: slotFor("leader", String(i)), group: "Leadership", label: `${l.name} (${l.role})`, item: l }),
   );
-  team.forEach((m) =>
-    out.push({ type: "member", id: m.slug, slot: slotFor("member", m.slug), group: "Team", label: `${m.name} — ${m.designation}`, item: m }),
-  );
+  // Team members are managed in their own section (/admin/team), not in Edit content.
   return out;
 }
 
