@@ -48,6 +48,12 @@ export default async function HomePage() {
     getFullTeam(),
   ]);
 
+  // Front-page row: show admin-added (real) members first, then built-ins.
+  const frontTeam = [
+    ...team.filter((m) => m.slug.startsWith("db-")),
+    ...team.filter((m) => !m.slug.startsWith("db-")),
+  ];
+
   const upcoming = [...events]
     .filter((e) => new Date(e.date) >= new Date("2026-08-18"))
     .sort((a, b) => +new Date(a.date) - +new Date(b.date))
@@ -113,7 +119,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-          {team.slice(0, 8).map((m, i) => (
+          {frontTeam.slice(0, 8).map((m, i) => (
             <Reveal key={m.slug} delay={(i % 4) * 70}>
               <MemberCard member={m} />
             </Reveal>

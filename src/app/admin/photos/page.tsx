@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Upload, Link2, RotateCcw, CheckCircle2, AlertCircle, ImageIcon } from "lucide-react";
+import { ArrowLeft, Upload, Link2, Trash2, CheckCircle2, AlertCircle, ImageIcon } from "lucide-react";
 import { isAdminAuthed } from "@/lib/admin";
 import { imageCatalogue, imageGroups, getOverrides, type ImageSlot } from "@/lib/images";
 import { isR2Configured } from "@/lib/storage/r2";
@@ -125,31 +125,36 @@ function PhotoCard({
           </button>
         </form>
 
-        {/* Paste URL */}
-        <form action="/admin/photos/upload" method="post" className="mt-2 flex gap-2">
-          <input type="hidden" name="slot" value={item.key} />
-          <input type="hidden" name="action" value="url" />
-          <input
-            type="url"
-            name="url"
-            placeholder="or paste image URL…"
-            required
-            className="min-w-0 flex-1 rounded-lg border border-input bg-ink-soft px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-saffron/60 focus:outline-none"
-          />
-          <button type="submit" className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground" title="Use this URL">
-            <Link2 className="h-3.5 w-3.5" /> Set
-          </button>
-        </form>
-
-        {overridden && (
-          <form action="/admin/photos/upload" method="post" className="mt-2">
+        {/* Paste URL (edit) + Delete (reset to default) */}
+        <div className="mt-2 flex gap-2">
+          <form action="/admin/photos/upload" method="post" className="flex min-w-0 flex-1 gap-2">
             <input type="hidden" name="slot" value={item.key} />
-            <input type="hidden" name="action" value="reset" />
-            <button type="submit" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive">
-              <RotateCcw className="h-3.5 w-3.5" /> Reset to default
+            <input type="hidden" name="action" value="url" />
+            <input
+              type="url"
+              name="url"
+              placeholder="or paste image URL…"
+              required
+              className="min-w-0 flex-1 rounded-lg border border-input bg-ink-soft px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-saffron/60 focus:outline-none"
+            />
+            <button type="submit" className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground" title="Use this URL">
+              <Link2 className="h-3.5 w-3.5" /> Set
             </button>
           </form>
-        )}
+          {overridden && (
+            <form action="/admin/photos/upload" method="post">
+              <input type="hidden" name="slot" value={item.key} />
+              <input type="hidden" name="action" value="reset" />
+              <button
+                type="submit"
+                title="Delete this photo (reset to default)"
+                className="inline-flex h-full items-center gap-1 rounded-lg border border-destructive/40 px-2.5 py-1.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

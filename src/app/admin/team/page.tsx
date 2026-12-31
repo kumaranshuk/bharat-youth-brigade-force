@@ -110,7 +110,7 @@ export default async function AdminTeamPage({
                     alt=""
                     className="h-16 w-16 shrink-0 rounded-lg bg-ink-soft object-cover"
                   />
-                  <form action={updateMemberAction} className="flex-1 space-y-2" encType="multipart/form-data">
+                  <form id={`member-${m.id}`} action={updateMemberAction} className="flex-1 space-y-2" encType="multipart/form-data">
                     <input type="hidden" name="id" value={m.id} />
                     <Input name="name" defaultValue={m.name} className="h-9 py-1.5" />
                     <Input name="designation" defaultValue={m.designation} className="h-9 py-1.5" />
@@ -119,17 +119,22 @@ export default async function AdminTeamPage({
                       {fileInput}
                     </div>
                     <Input name="url" placeholder="…or new image URL" className="h-9 py-1.5" />
-                    <Button type="submit" size="sm" variant="outline">
-                      <Save className="h-3.5 w-3.5" /> Save
-                    </Button>
                   </form>
                 </div>
-                <form action={deleteMemberAction} className="mt-3 border-t border-border pt-3">
-                  <input type="hidden" name="id" value={m.id} />
-                  <button type="submit" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive">
-                    <Trash2 className="h-3.5 w-3.5" /> Remove this member
-                  </button>
-                </form>
+                <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
+                  <Button type="submit" form={`member-${m.id}`} size="sm" variant="outline">
+                    <Save className="h-3.5 w-3.5" /> Save
+                  </Button>
+                  <form action={deleteMemberAction}>
+                    <input type="hidden" name="id" value={m.id} />
+                    <button
+                      type="submit"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-destructive/40 px-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </button>
+                  </form>
+                </div>
               </div>
             ))}
           </div>
